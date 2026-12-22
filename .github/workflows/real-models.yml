@@ -21,7 +21,8 @@ jobs:
       - run: pip install -e .
       - run: curl -fsSL https://ollama.com/install.sh | sh
       - run: |
-          curl -s --retry 20 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          curl -sf http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          curl -sf --retry 60 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
           ollama pull "$MODEL"
           python examples/measure_survival.py --url http://localhost:11434/v1 --model "$MODEL" --n 20 --chains 6 --out result.json
           echo "RESULT_JSON_BEGIN"; cat result.json; echo; echo "RESULT_JSON_END"
