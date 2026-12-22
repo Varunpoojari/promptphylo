@@ -1,0 +1,29 @@
+name: barcode survival in real models
+on:
+  workflow_dispatch:
+  push:
+    paths: [examples/measure_survival.py, .github/workflows/real-models.yml]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["llama3.2:3b", "qwen2.5:3b", "gemma2:2b", "phi3.5:3.8b"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          ollama pull "$MODEL"
+          python examples/measure_survival.py --url http://localhost:11434/v1 --model "$MODEL" --n 20 --chains 6 --out result.json
+          echo "RESULT_JSON_BEGIN"; cat result.json; echo; echo "RESULT_JSON_END"
+        env:
+          MODEL: ${{ matrix.model }}

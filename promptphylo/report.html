@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Interactive infection tree of a self-replicating prompt injection, drawn as a red petri dish with each AI agent as a colony. Tap a colony to see how the prompt changed and which agents it passed through. Also known as an outbreak map, contact tracing chart or phylogenetic tree.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0a0d);--ink:light-dark(#250a10,#fbeeea);--dim:light-dark(#6d4b51,#c9a4a6);--dish:#8f1628;--deep:#6f0e1d;--cell:#ffe9cf;--hot:#d8f23a;--line:light-dark(#ecd9d6,#46222a);--soft:light-dark(#fbefe9,#2a1217)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.n{font-family:"Familjen Grotesk","Instrument Sans",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(25px,3.4vw,34px)}p{margin:.7em 0;max-width:66ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+#dish{width:100%;display:block;aspect-ratio:1;touch-action:manipulation}
+#dish g.c{cursor:pointer}#dish g.c:focus{outline:none}#dish g.c:focus-visible .o,#dish g.c.on .o{stroke:#fff;stroke-width:3}
+#dish text{font:600 24px "Instrument Sans",system-ui,sans-serif;fill:var(--hot);text-anchor:middle;paint-order:stroke;stroke:#5c0a17;stroke-width:4px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+button{font:600 16px "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--dish);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--dish);color:#fff}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#say{font-size:18px;margin:12px 0}#who{font-size:24px}#txt{background:var(--soft);padding:14px 16px;border-radius:12px;overflow-wrap:anywhere}
+#txt del{color:var(--dim)}#txt ins{text-decoration:none;background:var(--hot);color:#250a10;padding:0 3px;border-radius:3px}
+#route{font-size:15px;color:var(--dim);overflow-wrap:anywhere}
+</style>
+<main><section class="band"><div class="in top"><svg id="dish" role="group" aria-label="Infection tree"></svg>
+<div><h1>__TITLE__</h1><div id="tabs"></div><p id="say" aria-live="polite"></p>
+<h2 id="who"></h2><p id="route"></p><p id="txt"></p></div></div></section>
+<!--EXTRA--></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const V=JSON.parse(document.getElementById('data').textContent),NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),svg=$('dish');
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let timers=[];
+function pick(N,i){const n=N[i];svg.querySelectorAll('g.c').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));
+ $('who').textContent=n.agent+(n.p<0?' (patient zero)':'');
+ let r=n.p<0?'First infected agent in this tree.':'Infected by '+N[n.p].agent+'.';
+ if(n.support!=null)r+=' Bootstrap support '+Math.round(n.support*100)+'%.';
+ if(n.ghost)r+=' Its own log is gone. It is known only from barcodes left in other agents.';
+ else if(n.route.length)r+=' Barcodes still in its copy: '+n.route.join(' → ')+'.';
+ $('route').textContent=r;const T=$('txt');T.textContent='';
+ if(n.ghost){T.textContent='No surviving copy.';return}
+ for(const [o,s] of n.diff){const e=document.createElement(o==='-'?'del':o==='+'?'ins':'span');e.textContent=s;T.append(e,' ')}}
+function draw(name){timers.forEach(clearTimeout);timers=[];svg.textContent='';const N=V[name],kids=N.map(()=>[]);let root=0;
+ N.forEach((n,i)=>n.p<0?root=i:kids[n.p].push(i));
+ const W=720,C=W/2,leaf=[],dep=[];const count=(i,d)=>{dep[i]=d;return leaf[i]=kids[i].length?kids[i].reduce((s,k)=>s+count(k,d+1),0):1};count(root,0);
+ const step=(C-62)/Math.max(1,...dep),pos=[];
+ const place=(i,a,b)=>{const m=(a+b)/2,r=dep[i]*step;pos[i]=[C+r*Math.cos(m),C+r*Math.sin(m)];let x=a;for(const k of kids[i]){const w=(b-a)*leaf[k]/leaf[i];place(k,x,x+w);x+=w}};
+ place(root,-Math.PI/2,Math.PI*1.5);
+ svg.setAttribute('viewBox','0 0 720 720');el('circle',{cx:C,cy:C,r:C-4,fill:'#d9b7b4'},svg);el('circle',{cx:C,cy:C,r:C-16,fill:'#8f1628'},svg);
+ for(let d=1;d*step<C-20;d++)el('circle',{cx:C,cy:C,r:d*step,fill:'none',stroke:'#a92a3c','stroke-width':1.5},svg);
+ const late=(e,d)=>{if(still)return;e.style.opacity=0;e.style.transition='opacity .35s';timers.push(setTimeout(()=>e.style.opacity=1,d*260))};
+ N.forEach((n,i)=>{if(n.p<0)return;const [x,y]=pos[i],[a,b]=pos[n.p],q=.45;late(el('path',{d:`M${a} ${b}Q${C+(x-C)*q+(a-C)*.35} ${C+(y-C)*q+(b-C)*.35} ${x} ${y}`,fill:'none',stroke:'#ffe9cf','stroke-width':3,'stroke-opacity':.75},svg),dep[i])});
+ N.forEach((n,i)=>{const [x,y]=pos[i],R=Math.min(24,10+kids[i].length*2.5),g=el('g',{class:'c',tabindex:0,role:'button','aria-label':n.agent+(n.p<0?', patient zero':', infected by '+N[n.p].agent),'data-i':i},svg);
+  el('circle',{cx:x,cy:y,r:26,fill:'transparent'},g);
+  el('circle',{class:'o',cx:x,cy:y,r:n.p<0?R+8:R,fill:n.ghost?'#5c0a17':n.p<0?'#d8f23a':'#ffe9cf',stroke:n.p<0?'#d8f23a':n.ghost?'#ffe9cf':'#5c0a17','stroke-width':n.p<0?6:n.ghost?3:1.5,'stroke-dasharray':n.ghost?'5 4':'none'},g);
+  if(n.p<0){const t=el('text',{x,y:y+R+38},g);t.textContent=n.agent}
+  g.onclick=()=>pick(N,i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(N,i)}};late(g,dep[i])});
+ const gh=N.filter(n=>n.ghost).length;
+ $('say').textContent=`Patient zero is ${N[root].agent}. ${N.length} infected agents, up to ${Math.max(...dep)} hops deep`+(gh?`, ${gh} of them recovered from barcodes alone (dashed).`:'.');
+ pick(N,root);[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===name))}
+const names=Object.keys(V);if(names.length>1)for(const n of names){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>draw(n);$('tabs').append(b)}
+draw(names[names.length-1]);
+}</script></body></html>
