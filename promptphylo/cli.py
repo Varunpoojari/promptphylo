@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from . import __version__, bench, core, report
-from .barcode import Keyring
+from .barcode import Gateway, Keyring
 from .sim import PAYLOAD, outbreak
 
 
@@ -45,7 +45,7 @@ def trace(a):
 def demo_case(seed=7, infected=26):
     """Forged clocks and a wiped patient zero. Returns the usual answer and the barcode answer."""
     ring = Keyring(b"demo-key-not-for-real-use")
-    recs, truth, _ = outbreak(seed, infected=infected, agents=50, benign=60, keyring=ring, survival=0.8)
+    recs, truth, _ = outbreak(seed, infected=infected, agents=50, benign=60, keyring=ring, gateway=Gateway(ring))
     zero, rng = recs[0].agent, np.random.default_rng(seed)
     frame = recs[int(rng.integers(infected // 2, infected))]
     frame.t = -1.0
@@ -85,7 +85,7 @@ def main(argv=None):
     d.set_defaults(run=demo)
     b = sub.add_parser("bench", help="rerun the benchmark")
     b.add_argument("--trials", type=int, default=200)
-    b.set_defaults(run=lambda a: print(json.dumps({"lineage": bench.run(a.trials, boot=0, survivals=(0.8, 0.5, 0.2)),
+    b.set_defaults(run=lambda a: print(json.dumps({"lineage": bench.run(a.trials, boot=0, survivals=(None, 0.8, 0.5, 0.2)),
                                                    "containment": bench.containment(a.trials),
                                                    "framing": bench.framing(a.trials)}, indent=1)))
     a = p.parse_args(argv)

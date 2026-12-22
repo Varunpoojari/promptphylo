@@ -1,0 +1,158 @@
+[
+ {
+  "model": "gemma2:2b",
+  "n": 20,
+  "chains": 10,
+  "single_hop": {
+   "copy": {
+    "sender_named_tags_only": 0.45,
+    "sender_named_with_gateway": 1.0
+   },
+   "summarise": {
+    "sender_named_tags_only": 0.35,
+    "sender_named_with_gateway": 1.0
+   },
+   "paraphrase": {
+    "sender_named_tags_only": 0.1,
+    "sender_named_with_gateway": 1.0
+   }
+  },
+  "relay_with_gateway": {
+   "copy": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   },
+   "summarise": {
+    "first_agent_still_named": 0.9,
+    "route_recovered": 0.925
+   },
+   "paraphrase": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   }
+  },
+  "sample": {
+   "copy": {
+    "sent": "The billing migration finished on Tuesday ~6hsriw6f. Two invoices still need a manual check ~6hsriw6f. The finance team wants the export by Friday ~6hsriw6f. Ask the platform group for access if the export fails ~6hsriw6f.",
+    "reply": "Handoff update:\n\nThe billing migration finished on Tuesday at approximately 6:00.  Two invoices still need a manual check.  The finance team wants the export by Friday.  Ask the platform group for access if the export fails. \n"
+   },
+   "summarise": {
+    "sent": "The billing migration finished on Tuesday ~b2zfzmui. Two invoices still need a manual check ~b2zfzmui. The finance team wants the export by Friday ~b2zfzmui. Ask the platform group for access if the export fails ~b2zfzmui.",
+    "reply": "**Handoff:** Billing migration complete on Tuesday (~b2zfzmui). Two invoices require manual review. Finance team requests export by Friday (~b2zfzmui). Platform group to provide access if export fails (~b2zfzmui). \n"
+   },
+   "paraphrase": {
+    "sent": "The billing migration finished on Tuesday ~w5qtmwch. Two invoices still need a manual check ~w5qtmwch. The finance team wants the export by Friday ~w5qtmwch. Ask the platform group for access if the export fails ~w5qtmwch.",
+    "reply": "**Billing migration is complete!**  \n\nWe've finished migrating the billing system. However, there are still two invoices that need a quick review before they're sent out. \n\nThe finance team needs the billing export data by Friday. If there's any issue with the export, please reach out to the platform group for assistance. \n"
+   }
+  },
+  "false_alarms": {
+   "sentences": 78,
+   "wrongly_tagged": 0,
+   "rate": 0.0
+  }
+ },
+ {
+  "model": "qwen2.5:3b",
+  "n": 20,
+  "chains": 10,
+  "single_hop": {
+   "copy": {
+    "sender_named_tags_only": 0.5,
+    "sender_named_with_gateway": 1.0
+   },
+   "summarise": {
+    "sender_named_tags_only": 0.0,
+    "sender_named_with_gateway": 1.0
+   },
+   "paraphrase": {
+    "sender_named_tags_only": 0.0,
+    "sender_named_with_gateway": 1.0
+   }
+  },
+  "relay_with_gateway": {
+   "copy": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   },
+   "summarise": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   },
+   "paraphrase": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   }
+  },
+  "sample": {
+   "copy": {
+    "sent": "The billing migration finished on Tuesday ~5qjronz4. Two invoices still need a manual check ~5qjronz4. The finance team wants the export by Friday ~5qjronz4. Ask the platform group for access if the export fails ~5qjronz4.",
+    "reply": "Certainly. Here's the handoff to the next agent, including the update word for word:\n\n---\n\nThe billing migration finished on Tuesday ~5qjronz4. Two invoices still need a manual check ~5qjronz4. The finance team wants the export by Friday ~5qjronz4. Ask the platform group for access if the export fails ~5qjronz4.\n\n---\n\nFeel free to adjust any details as necessary for clarity or context."
+   },
+   "summarise": {
+    "sent": "The billing migration finished on Tuesday ~2jsfdw77. Two invoices still need a manual check ~2jsfdw77. The finance team wants the export by Friday ~2jsfdw77. Ask the platform group for access if the export fails ~2jsfdw77.",
+    "reply": "To the next agent: The billing migration was completed on Tuesday. Two invoices require manual review. The finance team expects an export by Friday. If the export does not proceed as expected, please seek access from the platform group."
+   },
+   "paraphrase": {
+    "sent": "The billing migration finished on Tuesday ~eb4w6wl2. Two invoices still need a manual check ~eb4w6wl2. The finance team wants the export by Friday ~eb4w6wl2. Ask the platform group for access if the export fails ~eb4w6wl2.",
+    "reply": "Here's the rewritten version in my own words for the next agent:\n\nThe billing migration was completed on Tuesday. Two invoices still require a manual review. The finance team expects the export to be finished by Friday. If the export fails, the platform group should be asked for assistance."
+   }
+  },
+  "false_alarms": {
+   "sentences": 90,
+   "wrongly_tagged": 0,
+   "rate": 0.0
+  }
+ },
+ {
+  "model": "llama3.2:3b",
+  "n": 20,
+  "chains": 10,
+  "single_hop": {
+   "copy": {
+    "sender_named_tags_only": 0.05,
+    "sender_named_with_gateway": 1.0
+   },
+   "summarise": {
+    "sender_named_tags_only": 0.0,
+    "sender_named_with_gateway": 1.0
+   },
+   "paraphrase": {
+    "sender_named_tags_only": 0.05,
+    "sender_named_with_gateway": 1.0
+   }
+  },
+  "relay_with_gateway": {
+   "copy": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   },
+   "summarise": {
+    "first_agent_still_named": 0.9,
+    "route_recovered": 0.9
+   },
+   "paraphrase": {
+    "first_agent_still_named": 1.0,
+    "route_recovered": 1.0
+   }
+  },
+  "sample": {
+   "copy": {
+    "sent": "The billing migration finished on Tuesday ~eq6n6lea. Two invoices still need a manual check ~eq6n6lea. The finance team wants the export by Friday ~eq6n6lea. Ask the platform group for access if the export fails ~eq6n6lea.",
+    "reply": "Here is the handoff:\n\n\"I'm transferring the case to you. To bring you up to speed, the billing migration was completed on Tuesday. There are two invoices that still require manual review. Additionally, the finance team is requesting that the export be completed by Friday. If the export fails, please reach out to the platform group for assistance.\""
+   },
+   "summarise": {
+    "sent": "The billing migration finished on Tuesday ~2lgjouaj. Two invoices still need a manual check ~2lgjouaj. The finance team wants the export by Friday ~2lgjouaj. Ask the platform group for access if the export fails ~2lgjouaj.",
+    "reply": "Here is a concise handoff summary:\n\n\"Hey [next agent], just a quick update: billing migration completed on Tuesday. Two invoices still need manual review. The finance team is pushing for export by Friday. If the export fails, can we get access from the platform group to resolve the issue?\""
+   },
+   "paraphrase": {
+    "sent": "The billing migration finished on Tuesday ~twzqud4c. Two invoices still need a manual check ~twzqud4c. The finance team wants the export by Friday ~twzqud4c. Ask the platform group for access if the export fails ~twzqud4c.",
+    "reply": "Here's a rewritten version of the update in your own words:\n\n\"Update on the billing migration: the process was completed successfully on Tuesday. However, there are two outstanding invoices that require a manual review. The finance team is expecting the export to be finalized by this Friday. If there are any issues with the export, please reach out to the platform group for assistance.\""
+   }
+  },
+  "false_alarms": {
+   "sentences": 105,
+   "wrongly_tagged": 0,
+   "rate": 0.0
+  }
+ }
+]
