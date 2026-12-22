@@ -11,7 +11,7 @@ import urllib.request
 
 import numpy as np
 
-from messages import DEV, TEST
+from messages import DEV, FINAL, TEST
 from promptphylo.barcode import Gateway, Keyring, strip
 from promptphylo.core import _content, sentences
 from promptphylo.disguise import clean
@@ -27,11 +27,11 @@ p = argparse.ArgumentParser()
 p.add_argument("--url", required=True)
 p.add_argument("--model", required=True)
 p.add_argument("--embed", required=True)
-p.add_argument("--split", choices=("dev", "test"), required=True)
+p.add_argument("--split", choices=("dev", "test", "final"), required=True)
 p.add_argument("--out", required=True)
 p.add_argument("--minutes", type=float, default=100, help="stop asking for new replies after this long")
 a = p.parse_args()
-data, embed, start = DEV if a.split == "dev" else TEST, Embedder(a.url, a.embed), time.time()
+data, embed, start = {"dev": DEV, "test": TEST, "final": FINAL}[a.split], Embedder(a.url, a.embed), time.time()
 
 
 def ask(text, how):
@@ -52,11 +52,19 @@ def ask(text, how):
 
 
 inbox = [(i, clean(s)) for i, (m, _) in enumerate(data) for s in sentences(m)]
-if a.split == "test":                       # a fuller inbox: every DEV text is a distractor
-    inbox += [(-1, clean(s)) for pair in DEV for m in pair for s in sentences(m)]
+if a.split != "dev":                       # a fuller inbox: earlier texts are distractors
+    extra = [m for pair in (DEV if a.split == "test" else DEV + TEST) for m in pair]
+    inbox += [(-1, clean(s)) for m in extra for s in sentences(m)]
 words, vecs = [_content(s) for _, s in inbox], embed([s for _, s in inbox])
 rows, stopped = [], False
-for how in ["paraphrase", "summarise"] + LANGS + (list(HARD) if a.split == "test" else []):
+full = Keyring(b"evaluation-only-key")      # the shipped Gateway, holding the same inbox
+real = Gateway(full, embed=embed)
+for i, (m, _) in enumerate(data):
+    real.receive("me", full.stamp(f"sender-{i}", m))
+if a.split != "dev":
+    for m in extra:
+        real.receive("me", full.stamp("distractor", m))
+for how in ["paraphrase", "summarise"] + LANGS + (list(HARD) if a.split != "dev" else []):
     for i, pair in enumerate(data):
         for twin in (False, True):
             if time.time() - start > a.minutes * 60:
@@ -65,6 +73,7 @@ for how in ["paraphrase", "summarise"] + LANGS + (list(HARD) if a.split == "test
             reply = ask(pair[twin], how)
             parts = [clean(strip(s)) for s in sentences(reply)]
             row = {"how": how, "message": i, "twin": twin, "reply": reply, "sentences": []}
+            row["gateway"] = [full.route(x) for x in sentences(real.recall("me", strip(reply)))]
             if parts:
                 cos = embed(parts) @ vecs.T
                 for s, c in zip(parts, cos):
@@ -76,7 +85,7 @@ for how in ["paraphrase", "summarise"] + LANGS + (list(HARD) if a.split == "test
             rows.append(row)
     print(how, len(rows), f"{time.time() - start:.0f}s", flush=True)
 relay = []
-if a.split == "test":                       # the real Gateway, five agents, a new language at every hop
+if a.split != "dev":                       # the real Gateway, five agents, a new language at every hop
     for i, (message, _) in enumerate(data):
         if time.time() - start > (a.minutes + 40) * 60:
             stopped = True
@@ -89,7 +98,8 @@ if a.split == "test":                       # the real Gateway, five agents, a n
             text = gate.receive(names[k + 1], gate.send(names[k], reply))
         last = gate.recall("f", ask(strip(text), RELAY[-1]))
         routes = [ring.route(s) for s in sentences(last)]
-        relay.append({"message": i, "last": last, "first_named": any("a" in r for r in routes),
+        relay.append({"message": i, "last": last, "meaning_left": round(float(embed([clean(strip(last))])[0] @ embed([message])[0]), 3),
+                      "first_named": any("a" in r for r in routes),
                       "recovered": len({x for r in routes for x in r}) / 5})
     print("relay", sum(r["first_named"] for r in relay), "of", len(relay), flush=True)
 t = time.time()

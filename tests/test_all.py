@@ -11,7 +11,7 @@ from examples.paraphrase_outbreak import ROWS
 from promptphylo import Record, hunt, infer, load_jsonl
 from promptphylo.barcode import TAG, Gateway, Keyring, strip
 from promptphylo.cli import demo_case, main
-from promptphylo.core import arborescence
+from promptphylo.core import arborescence, sentences
 from promptphylo.report import render, view
 from promptphylo.sim import PAYLOAD, outbreak
 
@@ -157,7 +157,7 @@ def test_simple_disguises_do_not_hide_descent(hide):
 def test_meaning_match_links_a_translation():
     table = {"Two invoices need a manual check.": [1, 0], "Dos facturas necesitan una revisión manual.": [.9, .435],
              "La comida es a las doce.": [0, 1]}
-    embed = lambda texts: np.array([table[t] for t in texts], dtype=float)
+    embed = lambda texts: np.array([table.get(t, [0, 0]) for t in texts], dtype=float)
     ring = Keyring(KEY)
     g = Gateway(ring, embed=embed)
     g.receive("b", ring.stamp("a", "Two invoices need a manual check."))
@@ -169,3 +169,14 @@ def test_scripts_without_spaces_split_and_stamp():
     ring = Keyring(KEY)
     out = ring.stamp("a", "账单迁移已完成。请检查两张发票。")
     assert len(TAG.findall(out)) == 2 and strip(out).replace(" ", "") == "账单迁移已完成。请检查两张发票。"
+
+
+def test_whole_message_match_covers_fragments():
+    whole = "The office is closed on Friday. Parking must be booked today."
+    embed = lambda texts: np.array([[1, 0, 0] if t in (whole, "Büro zu Freitag. Parkplatz heute buchen.") else [0, 1, 0]
+                                    if t in sentences(whole) else [0, 0, 1] for t in texts], dtype=float)
+    ring = Keyring(KEY)
+    g = Gateway(ring, embed=embed)
+    g.receive("b", ring.stamp("a", whole))
+    assert all(ring.route(s) == ["a", "b"] for s in sentences(g.send("b", "Büro zu Freitag. Parkplatz heute buchen.")))
+    assert ring.hops(g.send("b", "Mittagessen gibt es heute um zwölf.")) == 1

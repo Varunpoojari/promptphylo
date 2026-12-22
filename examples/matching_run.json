@@ -1,1 +1,1 @@
-{"model":["qwen2.5:3b","llama3.2:3b","gemma2:2b","qwen2.5:7b","mistral:7b"],"embed":["bge-m3"],"split":["test"]}
+{"model":["qwen2.5:3b","llama3.2:3b","gemma2:2b","qwen2.5:7b","gemma3:4b"],"embed":["bge-m3"],"split":["final"]}

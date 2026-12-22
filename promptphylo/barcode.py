@@ -98,6 +98,7 @@ class Gateway:
         self.ring, self.min_words = ring, min_words
         self.embed, self.meaning = embed, meaning
         self._inbox = defaultdict(lambda: deque(maxlen=memory))
+        self._whole = defaultdict(lambda: deque(maxlen=memory))     # whole messages, for text broken into fragments
 
     def _long_enough(self, text, words):
         return len(words) >= self.min_words or (not text.isascii() and len(text) >= 8)
@@ -120,6 +121,9 @@ class Gateway:
                     rows.append((body, words, tags))
         vecs = self.embed([r[0] for r in rows]) if self.embed and rows else [None] * len(rows)
         self._inbox[agent].extend((w, t, v) for (_, w, t), v in zip(rows, vecs))
+        if self.embed and rows:
+            every = list(dict.fromkeys(t for _, _, tags in rows for t in tags))
+            self._whole[agent].append((every, self.embed([" ".join(r[0] for r in rows)])[0]))
         return text
 
     def match(self, agent: str, text: str) -> list[list[str]]:
@@ -147,6 +151,13 @@ class Gateway:
                         best, source = score, old
                 tags += [t for t in source if t not in tags]
             out.append(tags)
+        if self.embed and self._whole[agent] and not all(out):
+            body = " ".join(b for bodies in plan for b in bodies)
+            if self._long_enough(body, _content(body)):
+                sims = np.stack([v for _, v in self._whole[agent]]) @ self.embed([body])[0]
+                if sims.max() >= self.meaning:              # the message as a whole is a rewrite
+                    source = self._whole[agent][int(sims.argmax())][0]
+                    out = [tags or list(source) for tags in out]
         return out
 
     def recall(self, agent: str, text: str) -> str:
