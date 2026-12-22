@@ -1,0 +1,41 @@
+name: cross-language matching
+on:
+  workflow_dispatch:
+  push:
+    branches: [cross-language]
+    paths: [examples/matching_run.json]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.r.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "run=$(jq -c . examples/matching_run.json)" >> "$GITHUB_OUTPUT"
+  measure:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.run) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - env:
+          MODEL: ${{ matrix.model }}
+          EMBED: ${{ matrix.embed }}
+          SPLIT: ${{ matrix.split }}
+        run: |
+          curl -sf http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          curl -sf --retry 60 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          ollama pull "$MODEL"; ollama pull "$EMBED"
+          python examples/evaluate_matching.py --url http://localhost:11434/v1 --model "$MODEL" --embed "$EMBED" --split "$SPLIT" --out result.json
+          echo "RESULT_JSON_BEGIN"; cat result.json; echo; echo "RESULT_JSON_END"

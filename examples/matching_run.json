@@ -1,0 +1,1 @@
+{"model":["qwen2.5:3b","gemma2:2b"],"embed":["bge-m3"],"split":["dev"]}

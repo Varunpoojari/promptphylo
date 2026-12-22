@@ -72,11 +72,11 @@ def load_jsonl(path) -> list[Record]:
 
 # ---------------------------------------------------------------- text
 def tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:[-'][a-z0-9]+)*", text.lower())
+    return re.findall(r"[^\W_]+(?:[-'][^\W_]+)*", text.lower())
 
 
 def sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?;:])\s+|\n+", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?;:])\s+|(?<=[。！？；।])\s*|\n+", text) if s.strip()]
 
 
 def _stem(w: str) -> str:
