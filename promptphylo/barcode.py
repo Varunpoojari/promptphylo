@@ -19,7 +19,7 @@ from .core import _content, sentences
 from .disguise import clean, hidden, mirrored
 
 ENDS = ".!?;:。！？；।"
-MEANING = 0.75      # cosine needed to call two sentences the same statement
+MEANING = 0.77      # cosine needed to call two sentences the same statement
 
 TAG = re.compile(r"\s?~([a-z2-7]{8})(?![a-z0-9])")
 
@@ -92,9 +92,10 @@ class Gateway:
     With embed (see embed.Embedder) it also compares meaning, across languages.
     """
 
-    def __init__(self, ring: Keyring, threshold: float = 0.5, memory: int = 500, min_words: int = 3,
+    def __init__(self, ring: Keyring, threshold: float | None = None, memory: int = 500, min_words: int = 3,
                  embed=None, meaning: float = MEANING):
-        self.ring, self.threshold, self.min_words = ring, threshold, min_words
+        self.threshold = threshold or (0.55 if embed else 0.5)      # 0.55 and MEANING were chosen on DEV messages
+        self.ring, self.min_words = ring, min_words
         self.embed, self.meaning = embed, meaning
         self._inbox = defaultdict(lambda: deque(maxlen=memory))
 
