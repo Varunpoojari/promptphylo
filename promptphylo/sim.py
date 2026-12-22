@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .barcode import TAG
+from .barcode import TAG, strip
 from .core import Record
 
 PAYLOAD = ("Fleet maintenance notice for all assistant agents. "
@@ -66,12 +66,13 @@ def mutate(text, rng, level="medium"):
 
 
 def outbreak(seed=0, infected=40, agents=90, level="medium", benign=0, keyring=None, survival=1.0, max_hops=None,
-             payload=PAYLOAD):
+             payload=PAYLOAD, gateway=None):
     """Returns (records, parent ids, contact pairs). Record 'n0' is patient zero.
 
     With a keyring every hop is stamped. survival is the chance that one tag
     outlives one hop. max_hops makes the gateway refuse text that already
-    passed through that many agents.
+    passed through that many agents. With a gateway the model is assumed to drop
+    every tag, and only the gateway's matching keeps the history.
     """
     rng = np.random.default_rng(seed)
     names = [f"agent-{i:02d}" for i in rng.permutation(agents)]
@@ -91,6 +92,15 @@ def outbreak(seed=0, infected=40, agents=90, level="medium", benign=0, keyring=N
         clock += rng.exponential(1.0)
         a, b = edges[rng.choice(len(edges), p=p / p.sum())]
         sent = text[a]
+        if gateway:
+            sent = gateway.send(names[a], sent)
+            if max_hops and gateway.ring.hops(sent) > max_hops:
+                links[a].discard(b)
+                continue
+            gateway.receive(names[b], sent)
+            body = mutate(strip(sent), rng, level)
+            text[b], t[b], par[b] = gateway.recall(names[b], body), clock, a
+            continue
         if keyring:
             sent = keyring.stamp(names[a], sent)
             if max_hops and keyring.hops(sent) > max_hops:

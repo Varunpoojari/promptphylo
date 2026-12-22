@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import core
-from .barcode import Keyring
+from .barcode import Gateway, Keyring
 from .sim import LEVELS, PAYLOAD, outbreak
 
 SCENARIOS = {"honest": "all clocks correct", "skewed": "every agent's clock is off by a random amount",
@@ -76,7 +76,9 @@ def trial(args):
     seed, level, how, survival, boot = args
     row = {}
     for name, ring in (("text", None), ("barcode", Keyring(b"benchmark-key-000"))):
-        recs, truth, _ = outbreak(seed, level=level, keyring=ring, survival=survival)
+        # survival None: models drop every tag and the gateway puts history back
+        gate = Gateway(ring) if ring and survival is None else None
+        recs, truth, _ = outbreak(seed, level=level, keyring=ring, survival=survival, gateway=gate)
         zero = recs[0].agent
         recs, truth = damage(recs, truth, how, np.random.default_rng(seed + 10**6))
         recs = core.hunt(recs, PAYLOAD, keyring=ring)

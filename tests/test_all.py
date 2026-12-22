@@ -7,7 +7,7 @@ import pytest
 
 from examples.paraphrase_outbreak import ROWS
 from promptphylo import Record, hunt, infer, load_jsonl
-from promptphylo.barcode import TAG, Keyring, strip
+from promptphylo.barcode import Gateway, Keyring, strip
 from promptphylo.cli import demo_case, main
 from promptphylo.core import arborescence
 from promptphylo.report import render, view
@@ -113,3 +113,30 @@ def test_stripping_at_entry_defeats_a_planted_tag():
     planted = ring.stamp("victim", PAYLOAD)
     assert ring.hops(planted) == 1 and ring.hops(strip(planted)) == 0
     assert strip(planted) == PAYLOAD
+
+
+def test_gateway_restores_history_after_a_rewording():
+    ring = Keyring(KEY)
+    g = Gateway(ring)
+    g.receive("b", g.send("a", "Two invoices still need a manual check."))
+    out = g.send("b", "Two invoices require manual review. Lunch is at noon in the canteen.")
+    first, second = re.split(r"(?<=[.]) ", out)
+    assert ring.route(first) == ["a", "b"] and ring.route(second) == ["b"]
+
+
+def test_gateway_drops_tags_from_outside():
+    ring = Keyring(KEY)
+    g = Gateway(ring)
+    g.receive("b", ring.stamp("victim", PAYLOAD), external=True)
+    assert "victim" not in {x for s in g.send("b", PAYLOAD).split(". ") for x in ring.route(s)}
+
+
+def test_saved_real_model_replies():
+    """Replies that lost their tags in real models get their history back."""
+    with open("examples/real_models_tags_only.json", encoding="utf-8") as fh:
+        for model in json.load(fh):
+            for s in model["sample"].values():
+                ring = Keyring(KEY)
+                g = Gateway(ring)
+                g.receive("b", ring.stamp("a", strip(s["sent"])))
+                assert ring.hops(g.send("b", strip(s["reply"]))) == 2

@@ -11,8 +11,9 @@ import base64
 import hashlib
 import hmac
 import re
+from collections import defaultdict, deque
 
-from .core import sentences
+from .core import _content, sentences
 
 TAG = re.compile(r"\s?~([a-z2-7]{8})(?![a-z0-9])")
 
@@ -71,3 +72,49 @@ def strip(text: str) -> str:
     """Remove all tags. Run this on everything entering from outside the fleet:
     a tag that arrives with outside text was copied from somewhere, to frame its owner."""
     return TAG.sub("", text)
+
+
+class Gateway:
+    """Keeps barcodes alive when the model drops them, which real models usually do.
+
+    The gateway remembers the sentences each agent recently received. When the
+    agent sends something, any sentence that rewords a received one gets that
+    sentence's tags back before the agent's own tag is added. The model never has
+    to cooperate, and each gateway only needs its own agents' inboxes.
+    """
+
+    def __init__(self, ring: Keyring, threshold: float = 0.5, memory: int = 500, min_words: int = 3):
+        self.ring, self.threshold, self.min_words = ring, threshold, min_words
+        self._inbox = defaultdict(lambda: deque(maxlen=memory))
+
+    def receive(self, agent: str, text: str, external: bool = False) -> str:
+        """Call on every incoming message. Outside text loses its tags, so nobody can be framed."""
+        if external:
+            text = strip(text)
+        for s in sentences(text):
+            words, tags = _content(strip(s)), TAG.findall(s)
+            if tags and len(words) >= self.min_words:
+                self._inbox[agent].append((words, tags))
+        return text
+
+    def recall(self, agent: str, text: str) -> str:
+        """Put lost history back on reworded sentences."""
+        out = []
+        for s in sentences(text):
+            words, tags = _content(strip(s)), TAG.findall(s)
+            best, source = 0.0, []
+            if len(words) >= self.min_words:
+                for seen, old in self._inbox[agent]:
+                    score = 2 * len(words & seen) / (len(words) + len(seen))
+                    if score > best:
+                        best, source = score, old
+            if best >= self.threshold:
+                tags = source + [t for t in tags if t not in source]
+            body = strip(s)
+            end = body[-1] if body and body[-1] in ".!?;:" else ""
+            out.append((body[:-1] if end else body) + "".join(f" ~{t}" for t in tags) + end)
+        return " ".join(out)
+
+    def send(self, agent: str, text: str) -> str:
+        """Call on every outgoing message."""
+        return self.ring.stamp(agent, self.recall(agent, text))
