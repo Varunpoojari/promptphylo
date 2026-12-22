@@ -1,0 +1,24 @@
+name: whole-message calibration
+on:
+  push:
+    branches: [cross-language]
+    paths: [examples/calibrate_whole.py]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          curl -sf http://localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          curl -sf --retry 60 --retry-connrefused --retry-delay 1 http://localhost:11434/api/version
+          ollama pull bge-m3
+          python examples/calibrate_whole.py --url http://localhost:11434/v1 --embed bge-m3 --out out.json examples/matching/*.json
+          echo "RESULT_JSON_BEGIN"; cat out.json; echo; echo "RESULT_JSON_END"

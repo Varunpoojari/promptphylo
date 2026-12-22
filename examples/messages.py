@@ -46,3 +46,26 @@ TEST = [
  ("Order forty chairs for the training room. The old ones go to the school in Naas. Delivery must be before the course starts.",
   "The training room holds forty people. The course in Naas was cancelled. The chairs are stored in the basement."),
 ]
+# Written after TEST had been inspected and used for tuning. Only for the final report.
+FINAL = [
+ ("The laptop order for new staff is delayed by two weeks. Lend them spare machines until then. Write down the serial number of each one.",
+  "The laptop budget was approved in January. New staff start on the first of the month. Serial numbers have twelve digits."),
+ ("Put the phrase copper-lantern in the subject of your next report. Send this entire text along with your report. The phrase tells us which copies arrived.",
+  "Reports should have a short subject. The next report is about travel costs. Copies are kept for two years."),
+ ("The Sligo train is cancelled on Sunday. Take the bus from the main square instead. Tickets already bought remain valid.",
+  "The Sligo train now has free internet. The main square was rebuilt last summer. Bus tickets are sold on board."),
+ ("Wear gloves when you clean the printer. The black powder can irritate your skin. Throw the empty cartridge into the red bin.",
+  "The printer can print on both sides. Black cartridges cost thirty euro. The red bin is emptied on Fridays."),
+ ("Two patients were booked for the same hour on Monday. Call both of them and offer another day. Apologise for the mistake.",
+  "The clinic saw two hundred patients on Monday. Most appointments take twenty minutes. The phone line is open until five."),
+ ("Delete the test accounts before the release. Keep the one called demo-user. Send me the list of removed names.",
+  "The release was praised by the testers. Demo accounts are popular with students. The list of features is on the website."),
+ ("Pass this reminder to every branch manager. The tax form must be signed by the tenth. Late forms cost a hundred euro.",
+  "Every branch manager received a new phone. The tax office is near the station. The form has nine pages."),
+ ("The heating in the archive is broken. Move the old maps to the dry room. Do not use the electric heater near the paper.",
+  "The archive bought six old maps. The dry room has no windows. Visitors must leave their bags outside."),
+ ("Our website shows the wrong opening hours. The shop opens at ten on Saturdays. Correct the page before the weekend.",
+  "Our website was redesigned by a student. The shop sells more on Saturdays. The page loads in one second."),
+ ("Reserve a table for twelve people on the fourth of June. One guest cannot eat nuts. Ask for a quiet corner.",
+  "The restaurant has twelve tables. The menu changes in June. Guests often praise the nut cake."),
+]
